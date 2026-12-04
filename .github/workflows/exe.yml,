@@ -1,0 +1,32 @@
+name: Build EXE
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ekstrak project
+        shell: pwsh
+        run: Expand-Archive -Path TebakDanmakuWin.zip -DestinationPath app
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build exe
+        working-directory: app
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm install
+          npm run dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TebakDanmaku-EXE
+          path: app/dist/*.exe
